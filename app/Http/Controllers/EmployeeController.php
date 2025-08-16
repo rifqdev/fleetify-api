@@ -70,6 +70,13 @@ class EmployeeController extends Controller
      *     tags={"Employees"},
      *     summary="Get list of employees",
      *     operationId="getEmployeesList",
+     *     @OA\Parameter(
+     *         name="name",
+     *         in="query",
+     *         required=false,
+     *         @OA\Schema(type="string"),
+     *         description="Filter employees by name"
+     *     ),
      *     @OA\Response(
      *         response=200,
      *         description="Successful operation",
@@ -80,9 +87,15 @@ class EmployeeController extends Controller
      *     )
      * )
      */
-    public function index()
+    public function index(Request $request)
     {
-        $employees = Employee::with('department')->get();
+        $query = Employee::with('department');
+
+        if ($request->has('name')) {
+            $query->where('name', 'like', '%' . $request->input('name') . '%');
+        }
+
+        $employees = $query->get();
         return response()->json($employees);
     }
 
