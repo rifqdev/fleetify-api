@@ -2,13 +2,9 @@
     "openapi": "3.0.0",
     "info": {
         "title": "Fleetify API Documentation",
-        "description": "API Documentation for Fleetify application",
+        "description": "API documentation for the Fleetify application.",
         "contact": {
-            "email": "your-email@example.com"
-        },
-        "license": {
-            "name": "Apache 2.0",
-            "url": "http://www.apache.org/licenses/LICENSE-2.0.html"
+            "email": "support@fleetify.com"
         },
         "version": "1.0.0"
     },
@@ -19,6 +15,46 @@
         }
     ],
     "paths": {
+        "/api/dashboard": {
+            "get": {
+                "tags": [
+                    "Dashboard"
+                ],
+                "summary": "Get dashboard statistics",
+                "description": "Returns summary data for the dashboard.",
+                "operationId": "getDashboardStats",
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "total_employees": {
+                                            "type": "integer",
+                                            "example": 50
+                                        },
+                                        "total_departments": {
+                                            "type": "integer",
+                                            "example": 5
+                                        },
+                                        "employees_clocked_in_today": {
+                                            "type": "integer",
+                                            "example": 45
+                                        },
+                                        "absent_employees": {
+                                            "type": "integer",
+                                            "example": 5
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/attendance/clock-in": {
             "post": {
                 "tags": [
@@ -962,6 +998,10 @@
         {
             "name": "Employees",
             "description": "API Endpoints of Employees"
+        },
+        {
+            "name": "Dashboard",
+            "description": "Dashboard"
         }
     ]
 }

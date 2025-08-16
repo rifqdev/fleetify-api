@@ -7,24 +7,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 /**
- * @OA\Info(
- *      version="1.0.0",
- *      title="Fleetify API Documentation",
- *      description="API Documentation for Fleetify application",
- *      @OA\Contact(
- *          email="your-email@example.com"
- *      ),
- *      @OA\License(
- *          name="Apache 2.0",
- *          url="http://www.apache.org/licenses/LICENSE-2.0.html"
- *      )
- * )
- *
- * @OA\Server(
- *      url=L5_SWAGGER_CONST_HOST,
- *      description="Fleetify API Server"
- * )
- *
  * @OA\Tag(
  *     name="Departments",
  *     description="API Endpoints of Departments"
