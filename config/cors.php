@@ -18,7 +18,7 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['http://localhost:3000'], // Allow your Next.js frontend
+    'allowed_origins' => ['*'], // Allow all origins for development
     'allowed_origins_patterns' => [],
 
     'allowed_headers' => ['*'],
