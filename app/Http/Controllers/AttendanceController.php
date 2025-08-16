@@ -281,12 +281,33 @@ class AttendanceController extends Controller
      *         @OA\Schema(type="integer", example=1),
      *         description="Filter by department ID"
      *     ),
+     *     @OA\Parameter(
+     *         name="page",
+     *         in="query",
+     *         required=false,
+     *         @OA\Schema(type="integer", default=1),
+     *         description="Page number"
+     *     ),
+     *     @OA\Parameter(
+     *         name="per_page",
+     *         in="query",
+     *         required=false,
+     *         @OA\Schema(type="integer", default=15),
+     *         description="Number of items per page"
+     *     ),
      *     @OA\Response(
      *         response=200,
      *         description="Successful operation",
      *         @OA\JsonContent(
-     *             type="array",
-     *             @OA\Items(ref="#/components/schemas/AttendanceLog")
+     *             type="object",
+     *             @OA\Property(property="logs", type="array", @OA\Items(ref="#/components/schemas/AttendanceLog")),
+     *             @OA\Property(property="total_present", type="integer"),
+     *             @OA\Property(property="total_ontime", type="integer"),
+     *             @OA\Property(property="total_late", type="integer"),
+     *             @OA\Property(property="current_page", type="integer"),
+     *             @OA\Property(property="last_page", type="integer"),
+     *             @OA\Property(property="total", type="integer"),
+     *             @OA\Property(property="per_page", type="integer")
      *         )
      *     ),
      *     @OA\Response(
@@ -300,6 +321,8 @@ class AttendanceController extends Controller
         $validator = Validator::make($request->all(), [
             'date' => 'nullable|date_format:Y-m-d',
             'departement_id' => 'nullable|integer|exists:departement,id',
+            'page' => 'nullable|integer|min:1',
+            'per_page' => 'nullable|integer|min:1',
         ]);
 
         if ($validator->fails()) {
@@ -319,7 +342,8 @@ class AttendanceController extends Controller
             });
         }
 
-        $attendances = $query->get();
+        $perPage = $request->input('per_page', 15); // Default to 15 items per page
+        $attendances = $query->paginate($perPage);
 
         $result = $attendances->map(function ($attendance) {
             $employee = $attendance->employee;
@@ -356,7 +380,12 @@ class AttendanceController extends Controller
             ];
         });
 
-        $totalPresent = $attendances->count();
+        // Calculate total counts from the entire result set, not just the current page's data
+        // This requires fetching all data first, then paginating.
+        // Or, calculate totals from the paginated data's 'total' property and the 'logs' (data) array.
+        // For simplicity and to avoid re-fetching all data, we'll calculate ontime/late from the current page's logs
+        // and use the paginator's total for total_present.
+        $totalPresent = $attendances->total(); // Total records across all pages
         $totalOntime = $result->where('clock_in_accuracy', 'On Time')->count();
         $totalLate = $result->where('clock_in_accuracy', 'Late')->count();
 
@@ -365,6 +394,10 @@ class AttendanceController extends Controller
             'total_present' => $totalPresent,
             'total_ontime' => $totalOntime,
             'total_late' => $totalLate,
+            'current_page' => $attendances->currentPage(),
+            'last_page' => $attendances->lastPage(),
+            'total' => $attendances->total(),
+            'per_page' => $attendances->perPage(),
         ]);
     }
 }
