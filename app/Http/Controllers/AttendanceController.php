@@ -332,7 +332,17 @@ class AttendanceController extends Controller
             $maxClockOutTime = Carbon::parse($department->max_clock_out_time);
 
             $clockInAccuracy = $clockInTime->lte($maxClockInTime) ? 'On Time' : 'Late';
-            $clockOutAccuracy = $clockOutTime->gte($maxClockOutTime) ? 'On Time' : 'Early';
+            $clockOutAccuracy = 'On Time'; // Default to On Time
+
+            // If clock out is after max clock out time, it's Late
+            if ($clockOutTime->gt($maxClockOutTime)) {
+                $clockOutAccuracy = 'Late';
+            }
+            // If clock out is significantly before max clock out time, it's Early
+            // Let's define "significantly before" as more than 5 minutes before max_clock_out_time
+            else if ($clockOutTime->lt($maxClockOutTime->subMinutes(5))) {
+                $clockOutAccuracy = 'Early';
+            }
 
             return [
                 'id' => $attendance->id,
@@ -346,6 +356,15 @@ class AttendanceController extends Controller
             ];
         });
 
-        return response()->json($result);
+        $totalPresent = $attendances->count();
+        $totalOntime = $result->where('clock_in_accuracy', 'On Time')->count();
+        $totalLate = $result->where('clock_in_accuracy', 'Late')->count();
+
+        return response()->json([
+            'logs' => $result,
+            'total_present' => $totalPresent,
+            'total_ontime' => $totalOntime,
+            'total_late' => $totalLate,
+        ]);
     }
 }
