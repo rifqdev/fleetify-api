@@ -79,6 +79,13 @@ class DepartmentController extends Controller
      *     tags={"Departments"},
      *     summary="Get list of departments",
      *     operationId="getDepartmentsList",
+     *     @OA\Parameter(
+     *         name="name",
+     *         in="query",
+     *         required=false,
+     *         @OA\Schema(type="string"),
+     *         description="Filter departments by name"
+     *     ),
      *     @OA\Response(
      *         response=200,
      *         description="Successful operation",
@@ -89,9 +96,15 @@ class DepartmentController extends Controller
      *     )
      * )
      */
-    public function index()
+    public function index(Request $request)
     {
-        $departments = Department::all();
+        $query = Department::query();
+
+        if ($request->has('name')) {
+            $query->where('departement_name', 'like', '%' . $request->input('name') . '%');
+        }
+
+        $departments = $query->get();
         return response()->json($departments);
     }
 
